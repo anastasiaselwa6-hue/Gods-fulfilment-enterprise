@@ -1,5 +1,7 @@
 import { useState } from 'react'
 
+const pageUrl = (path = '') => `${import.meta.env.BASE_URL}${path}`
+
 const Arrow = () => (
   <svg aria-hidden="true" viewBox="0 0 20 20" className="arrow-icon">
     <path d="M3.5 10h12m-5-5 5 5-5 5" />
@@ -81,14 +83,14 @@ function PurposePage({ kind }: { kind: PurposeKind }) {
   return (
     <>
       <header className="site-header purpose-header">
-        <a className="brand" href="/" aria-label="God's Fulfilment Enterprise home">God's Fulfilment Enterprise</a>
+        <a className="brand" href={pageUrl()} aria-label="God's Fulfilment Enterprise home">God's Fulfilment Enterprise</a>
         <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="purpose-navigation" onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span>
         </button>
         <nav id="purpose-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">
-          <a href="/" onClick={closeMenu}>Home</a>
-          <a href="/about" aria-current="page" onClick={closeMenu}>About Us</a>
-          <a href="/services" onClick={closeMenu}>Services</a>
+          <a href={pageUrl()} onClick={closeMenu}>Home</a>
+          <a href={pageUrl('about')} aria-current="page" onClick={closeMenu}>About Us</a>
+          <a href={pageUrl('services')} onClick={closeMenu}>Services</a>
         </nav>
       </header>
       <main className={`purpose-page ${isMission ? 'mission-page' : 'vision-page'}`}>
@@ -106,14 +108,14 @@ function PurposePage({ kind }: { kind: PurposeKind }) {
             ? 'We serve everyday cleaning needs with bar soap and liquid soap for families, schools, shops, restaurants, and institutions.'
             : 'We aim to grow into a dependable local soap-making business, supporting cleanliness and opportunity in the community.'}</p>
           <div className="purpose-page-links">
-          <a className="button button-primary" href="/services">Explore our services <Arrow /></a>
-          <a className="button button-secondary" href="/">Back to home</a>
+          <a className="button button-primary" href={pageUrl('services')}>Explore our services <Arrow /></a>
+          <a className="button button-secondary" href={pageUrl()}>Back to home</a>
           </div>
           <span className="purpose-page-index">GFE — {isMission ? 'MISSION' : 'VISION'}</span>
         </section>
       </main>
       <footer className="site-footer section-wrap purpose-footer">
-        <a className="brand" href="/">God's Fulfilment Enterprise</a>
+        <a className="brand" href={pageUrl()}>God's Fulfilment Enterprise</a>
         <span>Affordable soap for everyday life.</span>
         <small>© {new Date().getFullYear()} God's Fulfilment Enterprise</small>
       </footer>
@@ -155,10 +157,10 @@ function SiteHeader({ page }: { page: Page }) {
   const [menuOpen, setMenuOpen] = useState(false)
   return (
     <header className="site-header">
-      <a className="brand" href="/" aria-label="God's Fulfilment Enterprise home">God's Fulfilment Enterprise</a>
+      <a className="brand" href={pageUrl()} aria-label="God's Fulfilment Enterprise home">God's Fulfilment Enterprise</a>
       <button className="menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? 'Close' : 'Menu'} <span aria-hidden="true">{menuOpen ? '−' : '+'}</span></button>
       <nav id="main-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">
-        <a href="/" aria-current={page === 'home' ? 'page' : undefined}>Home</a><a href="/about" aria-current={page === 'about' ? 'page' : undefined}>About Us</a><a href="/services" aria-current={page === 'services' ? 'page' : undefined}>Services</a>
+        <a href={pageUrl()} aria-current={page === 'home' ? 'page' : undefined}>Home</a><a href={pageUrl('about')} aria-current={page === 'about' ? 'page' : undefined}>About Us</a><a href={pageUrl('services')} aria-current={page === 'services' ? 'page' : undefined}>Services</a>
       </nav>
     </header>
   )
@@ -167,9 +169,11 @@ function SiteHeader({ page }: { page: Page }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const closeMenu = () => setMenuOpen(false)
-  const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
+  const basePath = new URL(import.meta.env.BASE_URL, window.location.origin).pathname.replace(/\/+$/, '')
+  const currentPath = window.location.pathname.slice(basePath.length).replace(/\/+$/, '') || '/'
 
-  if (currentPath === '/about') return <PurposePage kind="mission" />
+  if (currentPath === '/about' || currentPath === '/mission') return <PurposePage kind="mission" />
+  if (currentPath === '/vision') return <PurposePage kind="vision" />
   if (currentPath === '/services') return <ServicesPage />
 
   return (
@@ -181,8 +185,8 @@ function App() {
         </button>
         <nav id="main-navigation" className={menuOpen ? 'nav-open' : ''} aria-label="Main navigation">
           <a href="#home" onClick={closeMenu}>Home</a>
-          <a href="/about" onClick={closeMenu}>About Us</a>
-          <a href="/services" onClick={closeMenu}>Services</a>
+          <a href={pageUrl('about')} onClick={closeMenu}>About Us</a>
+          <a href={pageUrl('services')} onClick={closeMenu}>Services</a>
         </nav>
       </header>
 
@@ -193,8 +197,8 @@ function App() {
             <h1>Clean hands.<br />Fulfilled homes.</h1>
             <p className="hero-lede">Affordable, good-quality soap for the everyday cleaning needs of homes and businesses.</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="/services">Explore our services <Arrow /></a>
-              <a className="button button-secondary" href="/about">About our business</a>
+              <a className="button button-primary" href={pageUrl('services')}>Explore our services <Arrow /></a>
+              <a className="button button-secondary" href={pageUrl('about')}>About our business</a>
             </div>
             <div className="hero-note"><span className="note-dot" /> Made for homes, schools &amp; businesses</div>
           </div>
@@ -250,11 +254,11 @@ function App() {
             <h2 id="purpose-title">A purpose rooted<br /><em>in our community.</em></h2>
           </div>
           <div className="purpose-teaser-grid">
-            <a href="/mission" className="purpose-teaser mission-teaser">
+            <a href={pageUrl('mission')} className="purpose-teaser mission-teaser">
               <span className="teaser-index">01 / MISSION</span><span className="teaser-icon">M</span>
               <h3>Our mission</h3><p>Affordable, good-quality soap to meet people's cleaning needs.</p><span className="teaser-link">Read our mission <Arrow /></span>
             </a>
-            <a href="/vision" className="purpose-teaser vision-teaser">
+            <a href={pageUrl('vision')} className="purpose-teaser vision-teaser">
               <span className="teaser-index">02 / VISION</span><span className="teaser-icon">V</span>
               <h3>Our vision</h3><p>To become a trusted soap-making business in the community.</p><span className="teaser-link">Read our vision <Arrow /></span>
             </a>
